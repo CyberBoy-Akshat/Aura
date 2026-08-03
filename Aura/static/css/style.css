@@ -77,7 +77,17 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;background:#fff;bor
 .nav-item i{width:20px;text-align:center;font-size:0.95rem;position:relative;z-index:1;transition:all .2s}
 .nav-item span{position:relative;z-index:1}
 
-.sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+.sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.deploy-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 14px;border-radius:12px;font-size:0.85rem;font-weight:600;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  color:#fff;border:none;cursor:pointer;transition:all .3s var(--ease);
+  box-shadow:0 4px 15px rgba(102,126,234,0.3);
+}
+.deploy-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(102,126,234,0.5)}
+.deploy-btn:active{transform:translateY(0)}
+.deploy-btn i{font-size:1rem}
 .now-mini{
   display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;
   cursor:pointer;transition:all .2s var(--ease);position:relative;overflow:hidden;
