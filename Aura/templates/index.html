@@ -33,11 +33,22 @@
         <a href="#" class="nav-item" data-view="liked"><i class="fa-solid fa-heart"></i><span>Liked Songs</span></a>
       </nav>
       <div class="sidebar-footer">
-        <button class="deploy-btn" id="deployBtn" title="Deploy to GitHub">
-          <i class="fa-brands fa-github"></i>
-          <span>Deploy</span>
-        </button>
-        <div class="now-mini" id="nowMini" title="Now Playing">
+        <!-- Profile Section -->
+        <div class="profile-section" id="profileSection">
+          <div class="profile-avatar">
+            <i class="fa-solid fa-user-astronaut"></i>
+          </div>
+          <div class="profile-info">
+            <span class="profile-name">Music Lover</span>
+            <span class="profile-status">Listening Mode</span>
+          </div>
+          <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+        
+        <!-- Now Playing Mini -->
+        <div class="now-mini" id="nowMini" title="Click for full player">
           <img id="miniThumb" src="" alt="">
           <div class="mini-info">
             <span id="miniTitle">Nothing playing</span>
@@ -46,6 +57,19 @@
           <div class="mini-eq" id="miniEq">
             <span></span><span></span><span></span>
           </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button class="action-btn" id="sleepTimerBtn" title="Sleep Timer">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <button class="action-btn" id="shareBtn" title="Share">
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
+          <button class="action-btn" id="settingsBtn" title="Settings">
+            <i class="fa-solid fa-gear"></i>
+          </button>
         </div>
       </div>
     </aside>
