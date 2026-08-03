@@ -660,10 +660,118 @@ $("#shareBtn").addEventListener("click", async () => {
   }
 });
 
-// Settings Button (placeholder for future settings modal)
-$("#settingsBtn").addEventListener("click", () => {
-  showToast("Settings coming soon! 🎵");
+// Settings Modal
+const settingsModal = $(\"#settingsModal\");
+$(\"#settingsBtn\").addEventListener(\"click\", () => {
+  settingsModal.classList.remove(\"hidden\");
 });
+$(\"#closeSettings\").addEventListener(\"click\", () => {
+  settingsModal.classList.add(\"hidden\");
+});
+settingsModal.addEventListener(\"click\", (e) => {
+  if (e.target === settingsModal) settingsModal.classList.add(\"hidden\");
+});
+
+// Visualizer and Audio Effects
+let visualizerMode = \"none\";
+let audioEffect = \"normal\";
+let visualizerSensitivity = 50;
+
+$(\"#visualizerType\")?.addEventListener(\"change\", (e) => {
+  visualizerMode = e.target.value;
+  localStorage.setItem(\"aura_visualizer\", visualizerMode);
+  showToast(`Visualizer: ${visualizerMode}`);
+});
+
+$(\"#audioEffect\")?.addEventListener(\"change\", (e) => {
+  audioEffect = e.target.value;
+  localStorage.setItem(\"aura_audioeffect\", audioEffect);
+  applyAudioEffect(audioEffect);
+  showToast(`Audio Effect: ${getEffectName(audioEffect)}`);
+});
+
+$(\"#visualizerSensitivity\")?.addEventListener(\"input\", (e) => {
+  visualizerSensitivity = parseInt(e.target.value);
+  localStorage.setItem(\"aura_sensitivity\", visualizerSensitivity);
+});
+
+function getEffectName(effect) {
+  const names = {
+    normal: \"Normal\",
+    \"8d\": \"8D Audio\",
+    bass: \"Bass Boost\",
+    treble: \"Treble Boost\",
+    vocal: \"Vocal Enhance\",
+    ambient: \"Ambient\"
+  };
+  return names[effect] || effect;
+}
+
+function applyAudioEffect(effect) {
+  // Audio effect simulation via Web Audio API would go here
+  // For now, we store the preference
+  console.log(\"Applying audio effect:\", effect);
+}
+
+// Load saved settings on startup
+function loadSettings() {
+  const savedVisualizer = localStorage.getItem(\"aura_visualizer\");
+  const savedEffect = localStorage.getItem(\"aura_audioeffect\");
+  const savedSensitivity = localStorage.getItem(\"aura_sensitivity\");
+  
+  if (savedVisualizer) {
+    visualizerMode = savedVisualizer;
+    $(\"#visualizerType\").value = savedVisualizer;
+  }
+  if (savedEffect) {
+    audioEffect = savedEffect;
+    $(\"#audioEffect\").value = savedEffect;
+  }
+  if (savedSensitivity) {
+    visualizerSensitivity = parseInt(savedSensitivity);
+    $(\"#visualizerSensitivity\").value = savedSensitivity;
+  }
+}
+
+// Playback Settings
+$(\"#autoplayToggle\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_autoplay\", e.target.checked);
+  showToast(`Autoplay: ${e.target.checked ? \"On\" : \"Off\"}`);
+});
+
+$(\"#crossfadeToggle\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_crossfade\", e.target.checked);
+  showToast(`Crossfade: ${e.target.checked ? \"On\" : \"Off\"}`);
+});
+
+$(\"#qualitySelect\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_quality\", e.target.value);
+  showToast(`Quality: ${e.target.options[e.target.selectedIndex].text}`);
+});
+
+// Display Settings
+$(\"#themeSelect\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_theme\", e.target.value);
+  applyTheme(e.target.value);
+});
+
+$(\"#animationsToggle\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_animations\", e.target.checked);
+  document.body.style.setProperty(\"--animations\", e.target.checked ? \"1\" : \"0\");
+});
+
+function applyTheme(theme) {
+  if (theme === \"light\") {
+    document.documentElement.style.setProperty(\"--bg\", \"#f5f5f5\");
+    document.documentElement.style.setProperty(\"--text\", \"#1a1a1a\");
+  } else {
+    document.documentElement.style.setProperty(\"--bg\", \"#000\");
+    document.documentElement.style.setProperty(\"--text\", \"#fff\");
+  }
+}
+
+// Initialize settings on load
+loadSettings();
 
 // Toast Notification System
 function showToast(message) {
