@@ -588,6 +588,147 @@ $("#deployBtn")?.addEventListener("click", async () => {
   }
 });
 
+// ── Interactive Features ───────────────────────────────────────────────────
+
+// Theme Toggle
+let darkMode = true;
+$("#themeToggle").addEventListener("click", () => {
+  darkMode = !darkMode;
+  const icon = $("#themeToggle i");
+  if (darkMode) {
+    document.documentElement.style.setProperty("--bg", "#000");
+    document.documentElement.style.setProperty("--text", "#fff");
+    icon.className = "fa-solid fa-moon";
+  } else {
+    document.documentElement.style.setProperty("--bg", "#f8fafc");
+    document.documentElement.style.setProperty("--text", "#1e293b");
+    icon.className = "fa-solid fa-sun";
+  }
+  // Animate background transition
+  $("#bgGradient").style.animation = "none";
+  setTimeout(() => { $("#bgGradient").style.animation = ""; }, 10);
+});
+
+// Now Playing Mini Click - Open Full Player
+$("#nowMini").addEventListener("click", () => {
+  if (currentVideoId) {
+    $("#nowPlayingFull").classList.add("open");
+  }
+});
+
+// Sleep Timer
+let sleepTimer = null;
+$("#sleepTimerBtn").addEventListener("click", () => {
+  if (sleepTimer) {
+    clearTimeout(sleepTimer);
+    sleepTimer = null;
+    showToast("Sleep timer cancelled");
+    $("#sleepTimerBtn i").className = "fa-solid fa-moon";
+  } else {
+    const minutes = 30;
+    sleepTimer = setTimeout(() => {
+      if (isPlaying) togglePlay();
+      showToast("Good night! Music paused");
+    }, minutes * 60 * 1000);
+    showToast(`Sleep timer set for ${minutes} minutes`);
+    $("#sleepTimerBtn i").className = "fa-solid fa-check";
+  }
+});
+
+// Share Feature
+$("#shareBtn").addEventListener("click", async () => {
+  if (!currentVideoId) {
+    showToast("Nothing playing to share");
+    return;
+  }
+  const song = queue[queueIdx];
+  const shareData = {
+    title: song.title,
+    text: `Listening to ${song.title} by ${song.artist} on Aura`,
+    url: window.location.origin
+  };
+  
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+      showToast("Link copied to clipboard!");
+    }
+  } catch (err) {
+    console.log("Share cancelled");
+  }
+});
+
+// Settings Button (placeholder for future settings modal)
+$("#settingsBtn").addEventListener("click", () => {
+  showToast("Settings coming soon! 🎵");
+});
+
+// Toast Notification System
+function showToast(message) {
+  const toast = document.createElement("div");
+  toast.className = "toast-notification";
+  toast.innerHTML = `<i class="fa-solid fa-bell"></i><span>${message}</span>`;
+  document.body.appendChild(toast);
+  
+  // Trigger animation
+  setTimeout(() => toast.classList.add("show"), 10);
+  
+  // Remove after 3 seconds
+  setTimeout(() => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// Profile Section Click Animation
+$("#profileSection").addEventListener("click", () => {
+  const avatar = $("#profileSection .profile-avatar");
+  avatar.style.animation = "none";
+  setTimeout(() => {
+    avatar.style.animation = "";
+  }, 10);
+  showToast("Welcome back, Music Lover! 🎶");
+});
+
+// Add toast styles dynamically
+const toastStyles = document.createElement("style");
+toastStyles.textContent = `
+  .toast-notification {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(30, 30, 35, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 12px;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10000;
+  }
+  .toast-notification.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast-notification i {
+    color: #a855f7;
+    font-size: 1rem;
+  }
+`;
+document.head.appendChild(toastStyles);
+
 // ── Keyboard ───────────────────────────────────────────────────────────────
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
