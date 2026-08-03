@@ -515,6 +515,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;background:#fff;bor
 }
 .icon-btn:hover{color:var(--text);background:rgba(255,255,255,0.06);transform:scale(1.1)}
 .icon-btn:active{transform:scale(0.9)}
+.icon-btn.liked{color:#ef4444;background:rgba(239,68,68,0.1)}
+.icon-btn.liked i{font-weight:900;-webkit-text-fill-color:#ef4444}
 .volume-wrap{display:flex;align-items:center;gap:6px}
 .volume-slider{width:90px}
 .volume-wrap input[type="range"]{width:100%}
@@ -557,3 +559,80 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;background:#fff;bor
   .player-controls{margin-bottom:0}
   .nav-arrows{display:none}
 }
+
+/* ── Settings Modal ─────────────────────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;z-index:1000;
+  opacity:0;visibility:hidden;transition:all .3s var(--ease);
+}
+.modal-overlay:not(.hidden){opacity:1;visibility:visible}
+.modal{
+  background:rgba(20,20,25,0.95);border:1px solid var(--border);
+  border-radius:var(--radius-lg);width:90%;max-width:480px;max-height:80vh;
+  overflow-y:auto;transform:scale(0.9) translateY(-20px);transition:all .3s var(--ease);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.modal-overlay:not(.hidden) .modal{transform:scale(1) translateY(0)}
+.modal-header{
+  display:flex;align-items:center;justify-content:between;padding:20px 24px;
+  border-bottom:1px solid var(--border);position:sticky;top:0;background:inherit;
+  backdrop-filter:blur(10px);z-index:1;
+}
+.modal-header h2{font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.modal-close{
+  background:none;border:none;color:var(--text-dim);font-size:1.2rem;
+  cursor:pointer;padding:8px;border-radius:50%;transition:all .2s;
+}
+.modal-close:hover{color:var(--text);background:rgba(255,255,255,0.1)}
+.modal-body{padding:24px}
+.settings-section{margin-bottom:28px}
+.settings-section:last-child{margin-bottom:0}
+.settings-section h3{
+  font-size:0.95rem;font-weight:600;color:var(--text-mid);
+  text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.setting-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.setting-item:last-child{border-bottom:none}
+.setting-item label{font-size:0.95rem;color:var(--text)}
+.setting-item select,.setting-item input[type="range"]{
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  color:var(--text);padding:8px 12px;border-radius:8px;font-size:0.9rem;
+  cursor:pointer;outline:none;transition:all .2s;
+}
+.setting-item select:focus,.setting-item input[type="range"]:focus{
+  border-color:var(--accent);box-shadow:0 0 0 2px rgba(168,85,247,0.2)
+}
+.setting-item select{min-width:120px}
+.setting-item input[type="range"]{width:120px;padding:0}
+.toggle-switch{position:relative;width:48px;height:26px}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+  background:rgba(255,255,255,0.1);border-radius:26px;transition:.3s;
+}
+.toggle-slider:before{
+  position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;
+  background:#fff;border-radius:50%;transition:.3s;
+}
+.toggle-switch input:checked + .toggle-slider{background:var(--accent-grad)}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(22px)}
+.about-info{text-align:center;padding:20px 0}
+.about-info p{color:var(--text-dim);margin:6px 0}
+.about-info strong{color:var(--text);font-size:1.1rem}
+
+/* ── Toast Notifications ─────────────────────────────────────────────────── */
+.toast-notification{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(30,30,35,0.95);backdrop-filter:blur(10px);
+  padding:12px 24px;border-radius:50px;border:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;color:var(--text);
+  font-size:0.9rem;font-weight:500;box-shadow:0 10px 40px rgba(0,0,0,0.4);
+  opacity:0;visibility:hidden;transition:all .3s var(--ease);z-index:1001;
+}
+.toast-notification.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast-notification i{color:var(--accent)}
