@@ -553,6 +553,41 @@ $("#npfArtist").addEventListener("click", () => {
 // clear history
 $("#clearHistory")?.addEventListener("click", () => { history = []; saveHistory(); renderHistory(); });
 
+// deploy to github
+$("#deployBtn")?.addEventListener("click", async () => {
+  const btn = $("#deployBtn");
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Deploying...</span>';
+  btn.disabled = true;
+  
+  try {
+    // Create a deployment info modal or notification
+    const repoName = prompt("Enter GitHub repository name (e.g., my-aura-player):", "aura-music-player");
+    if (!repoName) {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+      return;
+    }
+    
+    const username = prompt("Enter your GitHub username:");
+    if (!username) {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+      return;
+    }
+    
+    // Show instructions
+    alert(`To deploy Aura to GitHub:\n\n1. Initialize git in your project folder:\n   cd /workspace/Aura\n   git init\n   git add .\n   git commit -m "Initial commit"\n\n2. Create a new repository on GitHub: https://github.com/new\n   Repository name: ${repoName}\n\n3. Link and push:\n   git remote add origin https://github.com/${username}/${repoName}.git\n   git branch -M main\n   git push -u origin main\n\n4. Deploy to GitHub Pages:\n   - Go to Settings > Pages\n   - Select "main" branch and "/ (root)"\n   - Your app will be live at: https://${username}.github.io/${repoName}/`);
+    
+  } catch (e) {
+    console.error("Deploy error:", e);
+    alert("Failed to deploy. Please try manually.");
+  } finally {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }
+});
+
 // ── Keyboard ───────────────────────────────────────────────────────────────
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
