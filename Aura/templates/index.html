@@ -263,6 +263,7 @@
       </div>
     </div>
     <div class="player-right">
+      <button class="icon-btn" id="btnLike" title="Like"><i class="fa-regular fa-heart"></i></button>
       <button class="icon-btn" id="btnQueue" title="Queue"><i class="fa-solid fa-list-ol"></i></button>
       <div class="volume-wrap">
         <button class="icon-btn" id="btnVolume"><i class="fa-solid fa-volume-high" id="volumeIcon"></i></button>
@@ -270,6 +271,104 @@
       </div>
     </div>
   </footer>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-gear"></i> Settings</h2>
+        <button class="modal-close" id="closeSettings"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <!-- Audio Visualizer Section -->
+        <section class="settings-section">
+          <h3><i class="fa-solid fa-wave-square"></i> Audio Visualizer</h3>
+          <div class="setting-item">
+            <label for="visualizerType">Visualizer Mode</label>
+            <select id="visualizerType">
+              <option value="none">None</option>
+              <option value="bars">Frequency Bars</option>
+              <option value="wave">Waveform</option>
+              <option value="circular">Circular</option>
+              <option value="particles">Particles</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="audioEffect">Audio Effect</label>
+            <select id="audioEffect">
+              <option value="normal">Normal</option>
+              <option value="8d">8D Audio</option>
+              <option value="bass">Bass Boost</option>
+              <option value="treble">Treble Boost</option>
+              <option value="vocal">Vocal Enhance</option>
+              <option value="ambient">Ambient</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="visualizerSensitivity">Sensitivity</label>
+            <input type="range" id="visualizerSensitivity" min="1" max="100" value="50">
+          </div>
+        </section>
+
+        <!-- Playback Section -->
+        <section class="settings-section">
+          <h3><i class="fa-solid fa-play"></i> Playback</h3>
+          <div class="setting-item">
+            <label for="autoplayToggle">Autoplay Next</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoplayToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label for="crossfadeToggle">Crossfade</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="crossfadeToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <label for="qualitySelect">Audio Quality</label>
+            <select id="qualitySelect">
+              <option value="high">High (Best)</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low (Data Saver)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Display Section -->
+        <section class="settings-section">
+          <h3><i class="fa-solid fa-display"></i> Display</h3>
+          <div class="setting-item">
+            <label for="themeSelect">Theme</label>
+            <select id="themeSelect">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="animationsToggle">Animations</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="animationsToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="settings-section">
+          <h3><i class="fa-solid fa-circle-info"></i> About</h3>
+          <div class="about-info">
+            <p><strong>Aura Music Player</strong></p>
+            <p>Version 1.0.0</p>
+            <p>A beautiful, modern music player powered by YouTube.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
 
   <!-- Loading -->
   <div id="loadingOverlay" class="loading-overlay hidden">

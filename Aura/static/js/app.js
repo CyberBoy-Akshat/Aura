@@ -99,11 +99,18 @@ $$(".lib-card, .see-all").forEach(el => {
 });
 
 // ── Render Songs ───────────────────────────────────────────────────────────
+const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232a2a3e'/%3E%3Cstop offset='100%25' stop-color='%231a1a2e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='100' height='100'/%3E%3Ccircle cx='50' cy='45' r='20' fill='none' stroke='%23667eea' stroke-width='3'/%3E%3Cpath d='M38 65 L38 45 A12 12 0 1 1 62 45 L62 70 Z' fill='%23667eea'/%3E%3C/svg%3E";
+
 function renderSongs(songs, container) {
+  if (!container || !songs?.length) {
+    if (container) container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-music"></i><p>No songs found</p></div>';
+    return;
+  }
+  
   container.innerHTML = songs.map((s, i) => `
     <div class="song-card${currentVideoId === s.id ? ' active' : ''}" data-idx="${i}" data-id="${s.id}">
       <div class="thumb-wrap">
-        <img src="${s.thumbnail || ''}" alt="" loading="lazy">
+        <img src="${s.thumbnail || ''}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
         <div class="play-overlay"><div class="play-icon"><i class="fa-solid fa-play"></i></div></div>
       </div>
       <div class="info">
@@ -122,18 +129,28 @@ function renderSongs(songs, container) {
 }
 
 function renderAlbums(albums, container) {
+  if (!container || !albums?.length) {
+    if (container) container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-compact-disc"></i><p>No albums found</p></div>';
+    return;
+  }
+  
   container.innerHTML = albums.map(a => `
     <div class="album-card" data-id="${a.id}">
-      <img src="${a.thumbnail || ''}" alt="" loading="lazy">
+      <img src="${a.thumbnail || ''}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
       <div class="info"><div class="title">${a.title}</div><div class="year">${a.year || ''}</div></div>
     </div>`).join("");
   container.querySelectorAll(".album-card").forEach(c => c.addEventListener("click", () => loadAlbum(c.dataset.id)));
 }
 
 function renderArtists(artists, container) {
+  if (!container || !artists?.length) {
+    if (container) container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-user"></i><p>No artists found</p></div>';
+    return;
+  }
+  
   container.innerHTML = artists.map(a => `
     <div class="artist-card" data-id="${a.id}">
-      <img src="${a.thumbnail || ''}" alt="" loading="lazy">
+      <img src="${a.thumbnail || ''}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
       <span>${a.name}</span>
     </div>`).join("");
   container.querySelectorAll(".artist-card").forEach(c => c.addEventListener("click", () => loadArtist(c.dataset.id)));
@@ -156,7 +173,7 @@ async function loadQuickPicks(songs) {
   const picks = songs.slice(0, 6);
   $("#quickPicks").innerHTML = picks.map(s => `
     <div class="quick-pick" data-id="${s.id}">
-      <img src="${s.thumbnail || ''}" alt="">
+      <img src="${s.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'">
       <span>${s.title}</span>
     </div>`).join("");
   $("#quickPicks").querySelectorAll(".quick-pick").forEach(el => {
@@ -183,7 +200,7 @@ async function loadArtist(artistId) {
   try {
     const data = await api(`/api/artist/${artistId}`);
     $("#artistHero").innerHTML = `
-      <img src="${data.thumbnail || ''}" alt="">
+      <img src="${data.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'">
       <div class="info"><div class="name">${data.name}</div><div class="desc">${data.description || ''}</div></div>`;
     $("#artistActions").innerHTML = `<button class="play-all-btn"><i class="fa-solid fa-play"></i> Play all</button>`;
     const playAllBtn = $(".play-all-btn");
@@ -208,7 +225,7 @@ async function loadAlbum(browseId) {
   try {
     const data = await api(`/api/album/${browseId}`);
     $("#albumHero").innerHTML = `
-      <img src="${data.thumbnail || ''}" alt="">
+      <img src="${data.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'">
       <div class="info"><div class="name">${data.title}</div><div class="meta">${data.artist} · ${data.year || ''} · ${data.songs.length} songs</div></div>`;
     renderSongs(data.songs, $("#albumSongs"));
   } catch (e) { console.error(e); }
@@ -225,9 +242,9 @@ async function loadExplore() {
       html += `<div class="section"><div class="section-header"><h2>${section.title}</h2></div><div class="song-grid">`;
       section.items.forEach(item => {
         if (item.id && item.id.startsWith("MPRE")) {
-          html += `<div class="album-card" data-id="${item.id}"><img src="${item.thumbnail || ''}" alt=""><div class="info"><div class="title">${item.title}</div></div></div>`;
+          html += `<div class="album-card" data-id="${item.id}"><img src="${item.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div class="info"><div class="title">${item.title}</div></div></div>`;
         } else if (item.id) {
-          html += `<div class="song-card" data-id="${item.id}"><div class="thumb-wrap"><img src="${item.thumbnail || ''}" alt=""><div class="play-overlay"><div class="play-icon"><i class="fa-solid fa-play"></i></div></div></div><div class="info"><div class="title">${item.title}</div></div></div>`;
+          html += `<div class="song-card" data-id="${item.id}"><div class="thumb-wrap"><img src="${item.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div class="play-overlay"><div class="play-icon"><i class="fa-solid fa-play"></i></div></div></div><div class="info"><div class="title">${item.title}</div></div></div>`;
         }
       });
       html += `</div></div>`;
@@ -319,32 +336,43 @@ async function playSong(idx) {
   const song = queue[idx];
   currentVideoId = song.id;
 
+  // CRITICAL: Stop any currently playing audio/video BEFORE starting new one
+  audioEl.pause(); 
+  audioEl.src = "";
+  audioEl.load(); // Reset the audio element completely
+  
+  if (ytPlayer) {
+    try { ytPlayer.stopVideo(); } catch {}
+  }
+  useAudioEl = false;
+  isPlaying = false;
+  stopProgress();
+
   // update UI everywhere
-  const thumb = song.thumbnail || "";
+  const thumb = song.thumbnail || FALLBACK_IMG;
   $("#playerTitle").textContent = song.title;
   $("#playerArtist").textContent = song.artist;
   $("#playerThumb").src = thumb;
+  $("#playerThumb").onerror = function() { this.src = FALLBACK_IMG; };
   $("#miniTitle").textContent = song.title;
   $("#miniArtist").textContent = song.artist;
   $("#miniThumb").src = thumb;
+  $("#miniThumb").onerror = function() { this.src = FALLBACK_IMG; };
   $("#npfTitle").textContent = song.title;
   $("#npfArtist").textContent = song.artist;
   $("#npfThumb").src = thumb;
+  $("#npfThumb").onerror = function() { this.src = FALLBACK_IMG; };
   document.title = `${song.title} · ${song.artist} — Aura`;
 
-  if (thumb) setAccentFromImage(thumb);
+  if (thumb && thumb !== FALLBACK_IMG) setAccentFromImage(thumb);
   updateLikeBtn(song.id);
 
   // highlight active
   $$(".song-card").forEach(c => c.classList.remove("active"));
   $$(`[data-id="${song.id}"]`).forEach(c => c.classList.add("active"));
 
-  // stop current
-  audioEl.pause(); audioEl.src = "";
-  useAudioEl = false;
-
   // PRIMARY: play via yt-dlp audio (no ads!)
-  playViaAudio(song.id);
+  await playViaAudio(song.id);
 
   // history
   history = history.filter(h => h.id !== song.id);
@@ -441,10 +469,15 @@ function updateMiniEq() {
 // ── Queue ──────────────────────────────────────────────────────────────────
 function renderQueue() {
   const list = $("#queueList");
+  if (!list || queue.length === 0) {
+    if (list) list.innerHTML = '<div class="queue-empty"><i class="fa-solid fa-music"></i><p>Queue is empty</p></div>';
+    return;
+  }
+  
   list.innerHTML = queue.map((s, i) => `
     <div class="queue-item${i === queueIdx ? ' active' : ''}" data-idx="${i}">
       <span class="qi-idx">${i + 1}</span>
-      <img src="${s.thumbnail || ''}" alt="">
+      <img src="${s.thumbnail || ''}" alt="" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'%3E%3Crect fill=\'%23222\' width=\'40\' height=\'40\'/%3E%3Ctext fill=\'%23555\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'16\'%3E♪%3C/text%3E%3C/svg%3E'">
       <div class="qi-info"><div class="qi-title">${s.title}</div><div class="qi-artist">${s.artist}</div></div>
     </div>`).join("");
   list.querySelectorAll(".queue-item").forEach(el => el.addEventListener("click", () => playSong(parseInt(el.dataset.idx))));
@@ -660,10 +693,118 @@ $("#shareBtn").addEventListener("click", async () => {
   }
 });
 
-// Settings Button (placeholder for future settings modal)
-$("#settingsBtn").addEventListener("click", () => {
-  showToast("Settings coming soon! 🎵");
+// Settings Modal
+const settingsModal = $(\"#settingsModal\");
+$(\"#settingsBtn\").addEventListener(\"click\", () => {
+  settingsModal.classList.remove(\"hidden\");
 });
+$(\"#closeSettings\").addEventListener(\"click\", () => {
+  settingsModal.classList.add(\"hidden\");
+});
+settingsModal.addEventListener(\"click\", (e) => {
+  if (e.target === settingsModal) settingsModal.classList.add(\"hidden\");
+});
+
+// Visualizer and Audio Effects
+let visualizerMode = \"none\";
+let audioEffect = \"normal\";
+let visualizerSensitivity = 50;
+
+$(\"#visualizerType\")?.addEventListener(\"change\", (e) => {
+  visualizerMode = e.target.value;
+  localStorage.setItem(\"aura_visualizer\", visualizerMode);
+  showToast(`Visualizer: ${visualizerMode}`);
+});
+
+$(\"#audioEffect\")?.addEventListener(\"change\", (e) => {
+  audioEffect = e.target.value;
+  localStorage.setItem(\"aura_audioeffect\", audioEffect);
+  applyAudioEffect(audioEffect);
+  showToast(`Audio Effect: ${getEffectName(audioEffect)}`);
+});
+
+$(\"#visualizerSensitivity\")?.addEventListener(\"input\", (e) => {
+  visualizerSensitivity = parseInt(e.target.value);
+  localStorage.setItem(\"aura_sensitivity\", visualizerSensitivity);
+});
+
+function getEffectName(effect) {
+  const names = {
+    normal: \"Normal\",
+    \"8d\": \"8D Audio\",
+    bass: \"Bass Boost\",
+    treble: \"Treble Boost\",
+    vocal: \"Vocal Enhance\",
+    ambient: \"Ambient\"
+  };
+  return names[effect] || effect;
+}
+
+function applyAudioEffect(effect) {
+  // Audio effect simulation via Web Audio API would go here
+  // For now, we store the preference
+  console.log(\"Applying audio effect:\", effect);
+}
+
+// Load saved settings on startup
+function loadSettings() {
+  const savedVisualizer = localStorage.getItem(\"aura_visualizer\");
+  const savedEffect = localStorage.getItem(\"aura_audioeffect\");
+  const savedSensitivity = localStorage.getItem(\"aura_sensitivity\");
+  
+  if (savedVisualizer) {
+    visualizerMode = savedVisualizer;
+    $(\"#visualizerType\").value = savedVisualizer;
+  }
+  if (savedEffect) {
+    audioEffect = savedEffect;
+    $(\"#audioEffect\").value = savedEffect;
+  }
+  if (savedSensitivity) {
+    visualizerSensitivity = parseInt(savedSensitivity);
+    $(\"#visualizerSensitivity\").value = savedSensitivity;
+  }
+}
+
+// Playback Settings
+$(\"#autoplayToggle\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_autoplay\", e.target.checked);
+  showToast(`Autoplay: ${e.target.checked ? \"On\" : \"Off\"}`);
+});
+
+$(\"#crossfadeToggle\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_crossfade\", e.target.checked);
+  showToast(`Crossfade: ${e.target.checked ? \"On\" : \"Off\"}`);
+});
+
+$(\"#qualitySelect\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_quality\", e.target.value);
+  showToast(`Quality: ${e.target.options[e.target.selectedIndex].text}`);
+});
+
+// Display Settings
+$(\"#themeSelect\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_theme\", e.target.value);
+  applyTheme(e.target.value);
+});
+
+$(\"#animationsToggle\")?.addEventListener(\"change\", (e) => {
+  localStorage.setItem(\"aura_animations\", e.target.checked);
+  document.body.style.setProperty(\"--animations\", e.target.checked ? \"1\" : \"0\");
+});
+
+function applyTheme(theme) {
+  if (theme === \"light\") {
+    document.documentElement.style.setProperty(\"--bg\", \"#f5f5f5\");
+    document.documentElement.style.setProperty(\"--text\", \"#1a1a1a\");
+  } else {
+    document.documentElement.style.setProperty(\"--bg\", \"#000\");
+    document.documentElement.style.setProperty(\"--text\", \"#fff\");
+  }
+}
+
+// Initialize settings on load
+loadSettings();
 
 // Toast Notification System
 function showToast(message) {
