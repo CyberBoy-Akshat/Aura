@@ -226,7 +226,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;background:#fff;bor
   border:1px solid transparent;
 }
 .quick-pick:hover{background:rgba(255,255,255,0.1);transform:translateY(-2px);border-color:var(--border)}
-.quick-pick img{width:48px;height:48px;object-fit:cover;transition:transform .3s;background:linear-gradient(135deg,#1a1a2e,#2a2a3e)}
+.quick-pick img{width:48px;height:48px;object-fit:cover;transition:transform .3s}
 .quick-pick:hover img{transform:scale(1.1)}
 .quick-pick span{font-size:0.82rem;font-weight:600;padding-right:12px}
 
