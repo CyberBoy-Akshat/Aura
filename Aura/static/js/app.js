@@ -101,6 +101,13 @@ $$(".lib-card, .see-all").forEach(el => {
 // ── Render Songs ───────────────────────────────────────────────────────────
 const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232a2a3e'/%3E%3Cstop offset='100%25' stop-color='%231a1a2e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect fill='url(%23g)' width='100' height='100'/%3E%3Ccircle cx='50' cy='45' r='20' fill='none' stroke='%23667eea' stroke-width='3'/%3E%3Cpath d='M38 65 L38 45 A12 12 0 1 1 62 45 L62 70 Z' fill='%23667eea'/%3E%3C/svg%3E";
 
+function handleImageError(img) {
+  if (img.src !== FALLBACK_IMG) {
+    img.src = FALLBACK_IMG;
+    img.onerror = null; // Prevent infinite loop
+  }
+}
+
 function renderSongs(songs, container) {
   if (!container || !songs?.length) {
     if (container) container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-music"></i><p>No songs found</p></div>';
@@ -110,7 +117,7 @@ function renderSongs(songs, container) {
   container.innerHTML = songs.map((s, i) => `
     <div class="song-card${currentVideoId === s.id ? ' active' : ''}" data-idx="${i}" data-id="${s.id}">
       <div class="thumb-wrap">
-        <img src="${s.thumbnail || ''}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
+        <img src="${s.thumbnail || FALLBACK_IMG}" alt="" loading="lazy" class="song-thumb">
         <div class="play-overlay"><div class="play-icon"><i class="fa-solid fa-play"></i></div></div>
       </div>
       <div class="info">
@@ -119,6 +126,11 @@ function renderSongs(songs, container) {
         ${s.duration ? `<div class="duration">${s.duration}</div>` : ''}
       </div>
     </div>`).join("");
+
+  // Attach image error handlers after rendering
+  container.querySelectorAll(".song-thumb").forEach(img => {
+    img.addEventListener("error", () => handleImageError(img));
+  });
 
   container.querySelectorAll(".song-card").forEach(card => {
     card.addEventListener("click", () => { playSongFromList(songs, parseInt(card.dataset.idx)); });
@@ -136,9 +148,15 @@ function renderAlbums(albums, container) {
   
   container.innerHTML = albums.map(a => `
     <div class="album-card" data-id="${a.id}">
-      <img src="${a.thumbnail || ''}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
+      <img src="${a.thumbnail || FALLBACK_IMG}" alt="" loading="lazy" class="album-thumb">
       <div class="info"><div class="title">${a.title}</div><div class="year">${a.year || ''}</div></div>
     </div>`).join("");
+  
+  // Attach image error handlers
+  container.querySelectorAll(".album-thumb").forEach(img => {
+    img.addEventListener("error", () => handleImageError(img));
+  });
+  
   container.querySelectorAll(".album-card").forEach(c => c.addEventListener("click", () => loadAlbum(c.dataset.id)));
 }
 
@@ -150,9 +168,15 @@ function renderArtists(artists, container) {
   
   container.innerHTML = artists.map(a => `
     <div class="artist-card" data-id="${a.id}">
-      <img src="${a.thumbnail || ''}" alt="" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
+      <img src="${a.thumbnail || FALLBACK_IMG}" alt="" loading="lazy" class="artist-thumb">
       <span>${a.name}</span>
     </div>`).join("");
+  
+  // Attach image error handlers
+  container.querySelectorAll(".artist-thumb").forEach(img => {
+    img.addEventListener("error", () => handleImageError(img));
+  });
+  
   container.querySelectorAll(".artist-card").forEach(c => c.addEventListener("click", () => loadArtist(c.dataset.id)));
 }
 
@@ -173,9 +197,15 @@ async function loadQuickPicks(songs) {
   const picks = songs.slice(0, 6);
   $("#quickPicks").innerHTML = picks.map(s => `
     <div class="quick-pick" data-id="${s.id}">
-      <img src="${s.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'">
+      <img src="${s.thumbnail || FALLBACK_IMG}" alt="" class="qp-thumb">
       <span>${s.title}</span>
     </div>`).join("");
+  
+  // Attach image error handlers
+  $("#quickPicks").querySelectorAll(".qp-thumb").forEach(img => {
+    img.addEventListener("error", () => handleImageError(img));
+  });
+  
   $("#quickPicks").querySelectorAll(".quick-pick").forEach(el => {
     el.addEventListener("click", () => {
       playSongFromList(picks, picks.findIndex(s => s.id === el.dataset.id));
@@ -200,8 +230,13 @@ async function loadArtist(artistId) {
   try {
     const data = await api(`/api/artist/${artistId}`);
     $("#artistHero").innerHTML = `
-      <img src="${data.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'">
+      <img src="${data.thumbnail || FALLBACK_IMG}" alt="" class="artist-hero-thumb">
       <div class="info"><div class="name">${data.name}</div><div class="desc">${data.description || ''}</div></div>`;
+    
+    // Attach image error handler for artist hero
+    const heroThumb = $("#artistHero img");
+    if (heroThumb) heroThumb.addEventListener("error", () => handleImageError(heroThumb));
+    
     $("#artistActions").innerHTML = `<button class="play-all-btn"><i class="fa-solid fa-play"></i> Play all</button>`;
     const playAllBtn = $(".play-all-btn");
     if (playAllBtn && data.songs.length) {
@@ -225,8 +260,13 @@ async function loadAlbum(browseId) {
   try {
     const data = await api(`/api/album/${browseId}`);
     $("#albumHero").innerHTML = `
-      <img src="${data.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'">
+      <img src="${data.thumbnail || FALLBACK_IMG}" alt="" class="album-hero-thumb">
       <div class="info"><div class="name">${data.title}</div><div class="meta">${data.artist} · ${data.year || ''} · ${data.songs.length} songs</div></div>`;
+    
+    // Attach image error handler for album hero
+    const heroThumb = $("#albumHero img");
+    if (heroThumb) heroThumb.addEventListener("error", () => handleImageError(heroThumb));
+    
     renderSongs(data.songs, $("#albumSongs"));
   } catch (e) { console.error(e); }
   hideLoading();
@@ -236,20 +276,26 @@ async function loadExplore() {
   showLoading();
   try {
     const data = await api("/api/explore");
-    const colors = ["#e74c3c","#3498db","#2ecc71","#f39c12","#9b59b6","#1abc9c","#e67e22","#e91e63"];
     let html = '';
     (data.home || []).forEach((section, i) => {
       html += `<div class="section"><div class="section-header"><h2>${section.title}</h2></div><div class="song-grid">`;
       section.items.forEach(item => {
         if (item.id && item.id.startsWith("MPRE")) {
-          html += `<div class="album-card" data-id="${item.id}"><img src="${item.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div class="info"><div class="title">${item.title}</div></div></div>`;
+          html += `<div class="album-card" data-id="${item.id}"><img src="${item.thumbnail || FALLBACK_IMG}" alt="" class="explore-thumb"><div class="info"><div class="title">${item.title}</div></div></div>`;
         } else if (item.id) {
-          html += `<div class="song-card" data-id="${item.id}"><div class="thumb-wrap"><img src="${item.thumbnail || ''}" alt="" onerror="this.src='${FALLBACK_IMG}'"><div class="play-overlay"><div class="play-icon"><i class="fa-solid fa-play"></i></div></div></div><div class="info"><div class="title">${item.title}</div></div></div>`;
+          html += `<div class="song-card" data-id="${item.id}"><div class="thumb-wrap"><img src="${item.thumbnail || FALLBACK_IMG}" alt="" class="explore-thumb"><div class="play-overlay"><div class="play-icon"><i class="fa-solid fa-play"></i></div></div></div><div class="info"><div class="title">${item.title}</div></div></div>`;
         }
       });
       html += `</div></div>`;
     });
     $("#exploreContent").innerHTML = html || '<p class="empty-state">Explore will load with trending content</p>';
+    
+    // Attach image error handlers for explore content
+    setTimeout(() => {
+      $("#exploreContent").querySelectorAll(".explore-thumb").forEach(img => {
+        img.addEventListener("error", () => handleImageError(img));
+      });
+    }, 0);
   } catch (e) { console.error(e); }
   hideLoading();
 }
@@ -392,6 +438,9 @@ async function playViaAudio(videoId) {
       useAudioEl = true;
       audioEl.src = data.url;
       audioEl.volume = parseInt($("#volumeBar").value) / 100;
+      // Ensure previous playback is stopped
+      audioEl.pause();
+      audioEl.currentTime = 0;
       await audioEl.play();
       isPlaying = true;
       updatePlayBtn();
@@ -399,13 +448,18 @@ async function playViaAudio(videoId) {
       updateMiniEq();
       return;
     }
-  } catch {}
+  } catch (e) { console.error("Audio extraction error:", e); }
   // fallback to YouTube embed
   playViaYouTube(videoId);
 }
 
 function playViaYouTube(videoId) {
   useAudioEl = false;
+  // Stop audio element first
+  audioEl.pause();
+  audioEl.src = "";
+  audioEl.load();
+  
   if (ytReady && ytPlayer?.loadVideoById) {
     ytPlayer.loadVideoById(videoId);
     ytPlayer.setVolume(parseInt($("#volumeBar").value));
@@ -477,9 +531,14 @@ function renderQueue() {
   list.innerHTML = queue.map((s, i) => `
     <div class="queue-item${i === queueIdx ? ' active' : ''}" data-idx="${i}">
       <span class="qi-idx">${i + 1}</span>
-      <img src="${s.thumbnail || ''}" alt="" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'%3E%3Crect fill=\'%23222\' width=\'40\' height=\'40\'/%3E%3Ctext fill=\'%23555\' x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-size=\'16\'%3E♪%3C/text%3E%3C/svg%3E'">
+      <img src="${s.thumbnail || FALLBACK_IMG}" alt="" class="queue-thumb">
       <div class="qi-info"><div class="qi-title">${s.title}</div><div class="qi-artist">${s.artist}</div></div>
     </div>`).join("");
+  // Attach image error handlers for queue thumbnails
+  list.querySelectorAll(".queue-thumb").forEach(img => {
+    img.addEventListener("error", () => handleImageError(img));
+  });
+  
   list.querySelectorAll(".queue-item").forEach(el => el.addEventListener("click", () => playSong(parseInt(el.dataset.idx))));
   const active = list.querySelector(".queue-item.active");
   if (active) active.scrollIntoView({ block: "center", behavior: "smooth" });
